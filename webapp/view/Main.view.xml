@@ -7,16 +7,7 @@
 
     <App id="app">
     <Page id="page" title="{i18n>title}">
-    <IconTabBar
-    id="idIconTabBar"
-    select=".onTabSelect">
-
-    <items>
-
-        <IconTabFilter
-            key="Planning"
-            text="Planning" >
-            <f:SimpleForm title=""
+     <f:SimpleForm title=""
             editable="true"
             layout="ResponsiveGridLayout"
             labelSpanXL="12"
@@ -37,7 +28,7 @@
             <f:content>
                 <core:Title text="" />
 				<Label text="Plant" />
-                <Input id="idplant" value="{localModel>/Plant}" showValueHelp="true" valueHelpRequest=".onValueHelpRequest" />
+                <Input id="idplant" value="{localModel>/Plant}" showValueHelp="true" valueHelpRequest=".onValueHelpRequest_plant" />
 
 			    <core:Title text="" />
                 <Label text="Description"></Label>
@@ -59,6 +50,16 @@
             <Button  text="Go" press="ongo" class="zSerialNo"></Button>
             </f:content>			
         </f:SimpleForm>
+    <IconTabBar
+    id="idIconTabBar"
+    select=".onTabSelect">
+
+    <items>
+
+        <IconTabFilter
+            key="Planning"
+            text="Planning" >
+           
 
     <f:SimpleForm title=""
             editable="true"

@@ -365,6 +365,90 @@ sap.ui.define([
             });
         },
 
+        onValueHelpRequest_plant: function (oEvent) {
+            //huzail
+            this.onReadOData("/PlantsSet", null, "plant").then((oresponse) => {
+            });
+            var oInput = oEvent.getSource();
+            var sBindingPath = oInput.getBindingPath("value");
+            var sFieldName = sBindingPath.substring(1);
+
+            var oF4Mapping = {
+                "Plant": { set: "/PlantsSet", key: "Werks", returnproperty: "Name1" },
+                "Process": { set: "/BreprocSet", key: "Brepro", returnproperty: "Typname" }
+
+            };
+            var oConfig = oF4Mapping[sFieldName];
+            this._oDialog = new sap.m.TableSelectDialog({
+                title: "Select Item",
+
+                search: function (oEvent) {
+
+                    var sValue = oEvent.getParameter("value");
+
+                    var oBinding = oEvent.getSource().getBinding("items");
+
+                    var aFilters = [];
+
+                    if (sValue) {
+                        aFilters.push(new sap.ui.model.Filter({
+                            filters: [
+                                new sap.ui.model.Filter(
+                                    "Werks",
+                                    sap.ui.model.FilterOperator.Contains,
+                                    sValue
+                                ),
+                                new sap.ui.model.Filter(
+                                    "Name1",
+                                    sap.ui.model.FilterOperator.Contains,
+                                    sValue
+                                )
+                            ],
+                            and: false
+                        }));
+                    }
+
+                    oBinding.filter(aFilters);
+                },
+
+                columns: [
+                    new sap.m.Column({
+                        header: new sap.m.Text({ text: "Plant" })
+                    }),
+                    new sap.m.Column({
+                        header: new sap.m.Text({ text: "Name" })
+                    })
+                ],
+
+                items: {
+                    path: "plant>/results",
+                    template: new sap.m.ColumnListItem({
+                        cells: [
+                            new sap.m.Text({ text: "{plant>Werks}" }),
+                            new sap.m.Text({ text: "{plant>Name1}" })
+                        ]
+                    })
+                },
+                confirm: function (oEvt) {
+
+                        var oSelectedItem = oEvt.getParameter("selectedItem");
+
+                        if (oSelectedItem) {
+
+                            var oObject = oSelectedItem.getBindingContext("plant").getObject();
+                            var sSelectedValue = oObject[oConfig.key];
+                            var sSelectedValuedesc = oObject[oConfig.returnproperty];
+                            this.getView().getModel("localModel").setProperty(sBindingPath, sSelectedValue);
+                            this.getView().getModel("localModel").setProperty(sBindingPath + "Desc", sSelectedValuedesc);
+                        }
+
+                    }.bind(this)
+            });
+
+            this.getView().addDependent(this._oDialog);
+            this._oDialog.open();
+        },
+
         onReadOData: function (sPath, oFilters, smodel) {
             var sPath = sPath;
             var oFilters = oFilters;
