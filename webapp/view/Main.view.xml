@@ -83,7 +83,8 @@
                 <core:Title text="" />
 				
             <Table id="itemtable" items="{path:'doc>/results',templateShareable: false}"
-                mode="MultiSelect"
+                mode="{= ${localModel>/Process} === 'CLN' ? 'MultiSelect' : 'SingleSelectLeft' }"
+                growingThreshold="7"
                 >
                  <headerToolbar>
 				<OverflowToolbar style="Clear">
@@ -94,13 +95,17 @@
 					</OverflowToolbar>	</headerToolbar>
                     <columns>
 
-                        <Column >
-                            <Text text="Cleaning Material" wrapping="true" />
+                        <Column  >
+                            <Text text="Material" wrapping="true" />
                         </Column>
-						 <Column  >
+
+                        <Column >
+                            <Text text="Material Description" wrapping="true" />
+                        </Column>
+						 <Column  visible="{= ${localModel>/Process} === 'CLN' }">
                             <Text text="Production Version"  wrapping="true" />
                         </Column>
-                        <Column   >
+                        <Column  visible="{= ${localModel>/Process} === 'CLN' }" >
                             <Text text="Order Type"  wrapping="true" />
                         </Column>
                         <Column   >
@@ -109,16 +114,20 @@
                          <Column   >
                             <Text text="UOM"  wrapping="true" />
                         </Column>
-                         <Column   >
+                         <Column visible="{= ${localModel>/Process} === 'CLN' }"  >
                             <Text text="Start Date"  wrapping="true" />
                         </Column>
-						 <Column   >
+						 <Column   visible="{= ${localModel>/Process} === 'CLN' }">
                             <Text text="End Date"  wrapping="true" />
+                        </Column>
+                         <Column   visible="{= ${localModel>/Process} !== 'CLN' }">
+                            <Text text="Batch"  wrapping="true" />
                         </Column>
                     </columns>
                     <items>
                         <ColumnListItem>
 						 <Text text="{doc>Matnr}" />
+                         <Text text="{doc>Matxt}" />
 						  <Text text="{doc>Verid}" />
                           <Text text="{doc>Auart}" />
 						  <Input value='{doc>Gamng}' />
@@ -138,7 +147,7 @@
                                     pattern: 'dd.MM.yyyy'
                                 }
                             }" />
-                        
+                            <Text text="{doc>Charg}" />
                    </ColumnListItem>
                     </items>
                 </Table>

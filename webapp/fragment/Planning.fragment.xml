@@ -1,0 +1,82 @@
+
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:l="sap.ui.layout">
+
+    <Dialog 
+        contentWidth="550px"
+        draggable="true"
+        resizable="true">
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <form:SimpleForm
+                    editable="true"
+                    layout="ResponsiveGridLayout"
+                    labelSpanXL="4"
+                    labelSpanL="4"
+                    labelSpanM="4"
+                    labelSpanS="12"
+                    adjustLabelSpan="false"
+                    emptySpanXL="0"
+                    columnsXL="1"
+                    columnsL="1"
+                    columnsM="1">
+
+                    <Label text="Material"/>
+                    <Input
+                        value="{docRow>/Hmatnr}"
+                        editable="false"/>
+
+                    <Label text="Order Type"/>
+                    <Input
+                        value="{docRow>/Auart}"
+                        editable="false"/>
+
+                    <Label text="Production Version"/>
+                    <Input
+                        value="{docRow>/Verid}" showValueHelp="true"
+                        valueHelpRequest=".onOpenProductionVersions"/>
+
+                    <Label text="Cycle"/>
+                    <Input
+                        value="{docRow>/Cycle}"/>
+
+                    <Label text="Qty"/>
+                    <Input
+                        type="Number"
+                        value="{docRow>/Gamng}"/>
+
+                    <Label text="Start Date"/> 
+                    <DatePicker  
+                                value="{
+                                path: 'docRow>/Gstrp',
+                                type: 'sap.ui.model.type.Date',
+                                formatOptions: {
+                                    pattern: 'dd.MM.yyyy'
+                                }
+                            }"/>
+                </form:SimpleForm>
+
+            </VBox>
+        </content>
+
+        <beginButton>
+            <Button
+                text="Continue"
+                type="Emphasized"
+                press=".onconfirmPlanning"/>
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Cancel"
+                press=".onCloseDialog"/>
+        </endButton>
+
+    </Dialog>
+
+</core:FragmentDefinition>

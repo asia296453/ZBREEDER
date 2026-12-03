@@ -26,6 +26,8 @@ sap.ui.define([
             this.setModel(new sap.ui.model.json.JSONModel,"planning");
             this.setModel(new sap.ui.model.json.JSONModel,"operations");
             this.setModel(new sap.ui.model.json.JSONModel,"plant");
+            this.setModel(new sap.ui.model.json.JSONModel,"docRow");
+            this.setModel(new sap.ui.model.json.JSONModel,"ProductionVersions");
         }
     });
 });

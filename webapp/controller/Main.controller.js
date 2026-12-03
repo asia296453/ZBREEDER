@@ -16,18 +16,119 @@ sap.ui.define([
             };
 
             this.getOwnerComponent().getModel("localModel").setProperty("/", sLocalModel);
+            this.getOwnerComponent().getModel("doc").setProperty("/results", []);
+            this.getOwnerComponent().getModel("planning").setProperty("/results", []);
+            this.getOwnerComponent().getModel("operations").setProperty("/results", []);
 
         },
         ongo: function (oEvent) {
+            this.getOwnerComponent().getModel("planning").setProperty("/results", []);
+            this.getOwnerComponent().getModel("operations").setProperty("/results", []);
             var slocal = this.getView().getModel("localModel").getData();
             if (slocal.Process === "") {
                 MessageBox.error("Please enter process");
             } else {
                 var aInitialFilters = [];
                 aInitialFilters.push(new sap.ui.model.Filter("Brepro", sap.ui.model.FilterOperator.EQ, slocal.Process));
+                aInitialFilters.push(new sap.ui.model.Filter("Werks", sap.ui.model.FilterOperator.EQ, slocal.Plant));
                 this.onReadOData("/BREDEFSet", aInitialFilters, "doc").then((oresponse) => {
+
                 });
             }
+        },
+
+        onOpenDialog: function () {
+
+            var oView = this.getView();
+
+            if (!this.oDialog) {
+                this.oDialog = sap.ui.xmlfragment(
+                    oView.getId(),
+                    "zbreeder.fragment.Planning",
+                    this
+                );
+
+                oView.addDependent(this.oDialog);
+            } 
+            this.oDialog.open();
+        },
+
+        onCloseDialog: function () {
+            this.getOwnerComponent().getModel("docRow").setProperty("/", []);
+            this.oDialog.close();
+        },
+
+        onOpenProductionVersions: function () {
+
+            var oView = this.getView();
+
+            if (!this.oDialogVersion) {
+                this.oDialogVersion = sap.ui.xmlfragment(
+                    oView.getId(),
+                    "zbreeder.fragment.Version",
+                    this
+                );
+
+                oView.addDependent(this.oDialogVersion);
+            }
+
+            var slocal = this.getView().getModel("localModel").getData();
+            var odoc = this.getOwnerComponent().getModel("docRow").getData();
+            var aInitialFilters = [];
+            aInitialFilters.push(new sap.ui.model.Filter("Matnr", sap.ui.model.FilterOperator.EQ, odoc.Hmatnr));
+            aInitialFilters.push(new sap.ui.model.Filter("Werks", sap.ui.model.FilterOperator.EQ, slocal.Plant));
+            this.onReadOData("/PRODVERSet", aInitialFilters, "ProductionVersions").then((oresponse) => {
+
+            });
+            this.oDialogVersion.open();
+        },
+
+        onProductionVersionCancel: function () {
+            this.getOwnerComponent().getModel("ProductionVersions").setProperty("/results", []);
+            this.oDialogVersion.close();
+        },
+        onconfirmProductionVersion: function (oEvent) {
+            
+            var oTable = this.byId("productionVersionTable");
+            var oSelectedItem = oTable.getSelectedItem();
+            if (!oSelectedItem) {
+                sap.m.MessageToast.show("Please select a Production Version");
+                return;
+            }
+
+            var oSelectedData = oSelectedItem.getBindingContext("ProductionVersions").getObject();
+            var sProductionVersion = oSelectedData.Verid;
+            // Set selected value in input field
+            this.getView().getModel("docRow").setProperty(
+                "/Verid",
+                sProductionVersion
+            );
+            this.getView().getModel("docRow").setProperty(
+                "/Text1",
+                oSelectedData.Text1
+            );
+
+            this.oDialogVersion.close();
+        },
+        onconfirmPlanning: function (oEvent) {
+            debugger;
+            var olocal = this.getOwnerComponent().getModel("localModel").getData();
+            var odoc = this.getOwnerComponent().getModel("docRow").getData();
+            var opayload = {};
+            opayload.Verid = odoc.Verid,
+                opayload.Aufnr = "",
+                opayload.Sttxt = "CRT",
+                opayload.Werks = olocal.Plant,
+                opayload.Auart = odoc.Auart,
+                opayload.Ktext = olocal.Process,
+                opayload.Brepro = "",
+                opayload.Matnr = odoc.Hmatnr,
+                opayload.Gamng = odoc.Gamng,
+                opayload.Gmein = odoc.Gmein,
+                opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
+                opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
+            this.postPlanning(opayload);
+            this.oDialog.close();
         },
 
         onCreate: function (oEvent) {
@@ -39,42 +140,61 @@ sap.ui.define([
                 sap.m.MessageToast.show("Please select at least one row.");
                 return;
             }
-
-            aSelectedItems.forEach(function (oItem) {
-                var odoc = oItem.getBindingContext("doc").getObject();
-                opayload.Verid = odoc.Verid,
-                    opayload.Aufnr = "",
-                    opayload.Sttxt = "CRT",
-                    opayload.Werks = olocal.Plant,
-                    opayload.Auart = odoc.Auart,
-                    opayload.Ktext = "Breeder Cleaning",
-                    opayload.Brepro = "",
-                    opayload.Matnr = odoc.Hmatnr,
-                    // opayload.Matxt = odoc.,
-                    opayload.Gamng = odoc.Gamng,
-                    opayload.Gmein = odoc.Gmein,
-                    opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
-                    opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
-            });
-            if (opayload !== "") {
-                this.getView().getModel().create("/BREORDSet", opayload, {
-                    success: function (oData, res) {
-
-                        if (res.headers["sap-message"] !== undefined &&
-                            JSON.parse(res.headers["sap-message"]).message !== "") {
-                            MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
-                        }
-                        var oarr = [];
-                        oarr.push(oData);
-                        this.getModel("planning").setProperty("/results", oarr);
-                    }.bind(this),
-                    error: function (oError) {
-                        console.error(oError);
-                    }.bind(this)
+            if (olocal.Process !== "CLN") {
+                delete aSelectedItems[0].getBindingContext("doc").getObject().__metadata;
+                this.getOwnerComponent().getModel("docRow").setProperty("/", aSelectedItems[0].getBindingContext("doc").getObject());
+                this.onOpenDialog();
+            }
+            else {
+                aSelectedItems.forEach(function (oItem) {
+                    var odoc = oItem.getBindingContext("doc").getObject();
+                    opayload.Verid = odoc.Verid,
+                        opayload.Aufnr = "",
+                        opayload.Sttxt = "CRT",
+                        opayload.Werks = olocal.Plant,
+                        opayload.Auart = odoc.Auart,
+                        opayload.Ktext = "Breeder Cleaning",
+                        opayload.Brepro = "",
+                        opayload.Matnr = odoc.Hmatnr,
+                        // opayload.Matxt = odoc.,
+                        opayload.Gamng = odoc.Gamng,
+                        opayload.Gmein = odoc.Gmein,
+                        opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
+                        opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
                 });
+                if (opayload !== "") {
+                    this.postPlanning(opayload);
+                }
+
             }
         },
 
+        postPlanning: function (opayload,sstatus) {
+            var sstatus = sstatus;
+            this.getView().getModel().create("/BREORDSet", opayload, {
+                success: function (oData, res) {
+                    this.getOwnerComponent().getModel("docRow").setProperty("/", []);
+                    if (res.headers["sap-message"] !== undefined &&
+                        JSON.parse(res.headers["sap-message"]).message !== "") {
+                        MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
+                    } 
+                    
+                    var oarr = [];
+                    if (oData.Aufnr !== "") {
+                        oarr.push(oData);
+                    }
+                    this.getModel("planning").setProperty("/results", oarr);
+                    this.getOwnerComponent().getModel("operations").setProperty("/results",[]);
+
+                    if(sstatus !== undefined && sstatus !== "" && sstatus !== null){
+                        MessageBox.success("Released Successfully");
+                    }
+                }.bind(this),
+                error: function (oError) {
+                    console.error(oError);
+                }.bind(this)
+            });
+        },
         ongetOperations: function () {
             var oTable = this.byId("itemtable1");
             var aSelectedItems = oTable.getSelectedItems();
@@ -147,47 +267,81 @@ sap.ui.define([
         },
 
         onRelease: function () {
-
-            var oTable = this.byId("itemtable1");
+            var olocal = this.getOwnerComponent().getModel("localModel").getData();
+            var oTable = this.byId("itemtable");
             var aSelectedItems = oTable.getSelectedItems();
-
+            var opayload = {};
             if (aSelectedItems.length === 0) {
-                sap.m.MessageToast.show("Please select one Production Order");
+                sap.m.MessageToast.show("Please select at least one row.");
                 return;
             }
-
-            var oPlanning = aSelectedItems[0]
-                .getBindingContext("planning")
-                .getObject();
-
-            console.log(oPlanning);
-
-            var opayload = {
-                Aufnr: oPlanning.Aufnr
-
-            };
-
-            console.log(opayload);
-
-            this.getView().getModel().create("/BREOPRSet", opayload, {
-
-                success: function (oData, response) {
-
-                    console.log("SUCCESS");
-                    console.log(oData);
-
-                    sap.m.MessageToast.show("Released Successfully");
-
-                }.bind(this),
-
-                error: function (oError) {
-
-                    console.log("ERROR");
-                    console.log(oError);
-
-                }.bind(this)
-
+            // if (olocal.Process !== "CLN") {
+            //     delete aSelectedItems[0].getBindingContext("doc").getObject().__metadata;
+            //     this.getOwnerComponent().getModel("docRow").setProperty("/", aSelectedItems[0].getBindingContext("doc").getObject());
+            //     this.onOpenDialog();
+            // }
+            // else {
+            aSelectedItems.forEach(function (oItem) {
+                var odoc = oItem.getBindingContext("doc").getObject();
+                opayload.Verid = odoc.Verid,
+                    opayload.Aufnr = "",
+                    opayload.Sttxt = "REL",
+                    opayload.Werks = olocal.Plant,
+                    opayload.Auart = odoc.Auart,
+                    opayload.Ktext = "Breeder Cleaning",
+                    opayload.Brepro = "",
+                    opayload.Matnr = odoc.Hmatnr,
+                    // opayload.Matxt = odoc.,
+                    opayload.Gamng = odoc.Gamng,
+                    opayload.Gmein = odoc.Gmein,
+                    opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
+                    opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
             });
+            if (opayload !== "") {
+                this.postPlanning(opayload,"REL");
+            }
+
+            // }
+            // var oTable = this.byId("itemtable1");
+            // var aSelectedItems = oTable.getSelectedItems();
+
+            // if (aSelectedItems.length === 0) {
+            //     sap.m.MessageToast.show("Please select one Production Order");
+            //     return;
+            // }
+
+            // var oPlanning = aSelectedItems[0]
+            //     .getBindingContext("planning")
+            //     .getObject();
+
+            // console.log(oPlanning);
+
+            // var opayload = {
+            //     Aufnr: oPlanning.Aufnr
+
+            // };
+
+            // console.log(opayload);
+
+            // this.getView().getModel().create("/BREOPRSet", opayload, {
+
+            //     success: function (oData, response) {
+
+            //         console.log("SUCCESS");
+            //         console.log(oData);
+
+            //         sap.m.MessageToast.show("Released Successfully");
+
+            //     }.bind(this),
+
+            //     error: function (oError) {
+
+            //         console.log("ERROR");
+            //         console.log(oError);
+
+            //     }.bind(this)
+
+            // });
 
         },
 
@@ -202,7 +356,6 @@ sap.ui.define([
 
             aSelectedItems.forEach(function (oItem) {
                 var odoc = oItem.getBindingContext("doc").getObject();
-                debugger;
                 ofilter.push(new sap.ui.model.Filter("Matnr", sap.ui.model.FilterOperator.EQ, odoc.Hmatnr));
                 ofilter.push(new sap.ui.model.Filter("Auart", sap.ui.model.FilterOperator.EQ, odoc.Auart));
                 ofilter.push(new sap.ui.model.Filter("Brepro", sap.ui.model.FilterOperator.EQ, odoc.Brepro));
@@ -431,18 +584,21 @@ sap.ui.define([
                 },
                 confirm: function (oEvt) {
 
-                        var oSelectedItem = oEvt.getParameter("selectedItem");
+                    var oSelectedItem = oEvt.getParameter("selectedItem");
 
-                        if (oSelectedItem) {
+                    if (oSelectedItem) {
 
-                            var oObject = oSelectedItem.getBindingContext("plant").getObject();
-                            var sSelectedValue = oObject[oConfig.key];
-                            var sSelectedValuedesc = oObject[oConfig.returnproperty];
-                            this.getView().getModel("localModel").setProperty(sBindingPath, sSelectedValue);
-                            this.getView().getModel("localModel").setProperty(sBindingPath + "Desc", sSelectedValuedesc);
-                        }
+                        var oObject = oSelectedItem.getBindingContext("plant").getObject();
+                        var sSelectedValue = oObject[oConfig.key];
+                        var sSelectedValuedesc = oObject[oConfig.returnproperty];
+                        this.getView().getModel("localModel").setProperty(sBindingPath, sSelectedValue);
+                        this.getView().getModel("localModel").setProperty(sBindingPath + "Desc", sSelectedValuedesc);
+                    }
+                    this.getOwnerComponent().getModel("doc").setProperty("/results", []);
+                    this.getOwnerComponent().getModel("planning").setProperty("/results", []);
+                    this.getOwnerComponent().getModel("operations").setProperty("/results", []);
 
-                    }.bind(this)
+                }.bind(this)
             });
 
             this.getView().addDependent(this._oDialog);
