@@ -16,10 +16,21 @@ sap.ui.define([
             };
 
             this.getOwnerComponent().getModel("localModel").setProperty("/", sLocalModel);
+            this.getOwnerComponent().getModel("localModel").setProperty("/PrdOrderButtons", false);
             this.getOwnerComponent().getModel("doc").setProperty("/results", []);
             this.getOwnerComponent().getModel("planning").setProperty("/results", []);
             this.getOwnerComponent().getModel("operations").setProperty("/results", []);
 
+        },
+
+        onRowSelectionChange: function (oEvent) {
+            if (this.byId("itemtable1") !== undefined
+                && this.byId("itemtable1").getSelectedItems().length > 0) {
+                this.getOwnerComponent().getModel("localModel").setProperty("/PrdOrderButtons", true);
+            }
+            else {
+                this.getOwnerComponent().getModel("localModel").setProperty("/PrdOrderButtons", false);
+            }
         },
         ongo: function (oEvent) {
             this.getOwnerComponent().getModel("planning").setProperty("/results", []);
@@ -111,7 +122,6 @@ sap.ui.define([
             this.oDialogVersion.close();
         },
         onconfirmPlanning: function (oEvent) {
-            debugger;
             var olocal = this.getOwnerComponent().getModel("localModel").getData();
             var odoc = this.getOwnerComponent().getModel("docRow").getData();
             var opayload = {};
@@ -127,8 +137,38 @@ sap.ui.define([
                 opayload.Gmein = odoc.Gmein,
                 opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
                 opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
-            this.postPlanning(opayload);
-            this.oDialog.close();
+                this.oDialog.setBusy(true)
+                
+                this.postPlanning(opayload,"",this.oDialog).then((smsg) => {
+                    var omsg = smsg.split("-");
+                    if (omsg[0] === "E") { 
+                        sap.m.MessageBox.error(omsg[1], {
+                            title: "Error",
+                            actions: [
+                                sap.m.MessageBox.Action.OK
+                            ],
+                            emphasizedAction: sap.m.MessageBox.Action.OK,
+                            onClose: function () {
+                                this.oDialog.setBusy(false);
+                            }.bind(this)
+                        });
+                    }
+                    else if (omsg[0] === "S") {
+                         sap.m.MessageBox.success(omsg[1], {
+                            title: "Success",
+                            actions: [
+                                sap.m.MessageBox.Action.OK
+                            ],
+                            emphasizedAction: sap.m.MessageBox.Action.OK,
+                            onClose: function () {
+                                this.oDialog.setBusy(false);
+                                this.oDialog.close();
+                            }.bind(this)
+                        });
+                    }
+                    
+                });
+            
         },
 
         onCreate: function (oEvent) {
@@ -163,37 +203,53 @@ sap.ui.define([
                         opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
                 });
                 if (opayload !== "") {
+                    this.getView().setBusy(true);
                     this.postPlanning(opayload);
                 }
 
             }
         },
 
-        postPlanning: function (opayload,sstatus) {
+        postPlanning: function (opayload,sstatus,diag) {
+            debugger;
+            return new Promise((resolve, reject) => {
             var sstatus = sstatus;
             this.getView().getModel().create("/BREORDSet", opayload, {
                 success: function (oData, res) {
-                    this.getOwnerComponent().getModel("docRow").setProperty("/", []);
+                    debugger;
+                    this.getView().setBusy(false);
+                    // this.getOwnerComponent().getModel("docRow").setProperty("/", []);
                     if (res.headers["sap-message"] !== undefined &&
                         JSON.parse(res.headers["sap-message"]).message !== "") {
-                        MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
-                    } 
-                    
+                        if (diag !== undefined) {
+                            resolve("E-" + (JSON.parse(res.headers["sap-message"]).message));
+                        } else {
+                            MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
+                            resolve();
+                        }
+                    }
+
                     var oarr = [];
                     if (oData.Aufnr !== "") {
                         oarr.push(oData);
+                        resolve("S-"+oData.Aufnr+" created successfully");
                     }
                     this.getModel("planning").setProperty("/results", oarr);
                     this.getOwnerComponent().getModel("operations").setProperty("/results",[]);
-
+                    resolve();
                     if(sstatus !== undefined && sstatus !== "" && sstatus !== null){
                         MessageBox.success("Released Successfully");
+                        
                     }
                 }.bind(this),
                 error: function (oError) {
-                    console.error(oError);
+                    this.getView().setBusy(false);
+                    var oMsg = JSON.parse(oError.responseText);
+                        MessageBox.error(oMsg.error.message.value);
+                    reject();
                 }.bind(this)
             });
+        });
         },
         ongetOperations: function () {
             var oTable = this.byId("itemtable1");
@@ -298,6 +354,7 @@ sap.ui.define([
                     opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
             });
             if (opayload !== "") {
+                this.getView().setBusy(true);
                 this.postPlanning(opayload,"REL");
             }
 

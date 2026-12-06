@@ -155,14 +155,14 @@
 			    <core:Title text="" />
                 
 				 <Table id="itemtable1" items="{path:'planning>/results',templateShareable: false}"
-                 mode="MultiSelect"
+                 mode="MultiSelect" selectionChange="onRowSelectionChange"
                  includeItemInSelection="true">
                  <headerToolbar>
 				<OverflowToolbar style="Clear">
                 <Text text="Production Orders Created"></Text>
                 <ToolbarSpacer />						
-							<Button text="Operations" press="ongetOperations" type="Emphasized"  />
-				<Button text="Release" press="onRelease" type="Emphasized"  />
+				<Button text="Operations" press="ongetOperations" type="Emphasized" enabled="{localModel>/PrdOrderButtons}"/>
+				<Button text="Release" press="onRelease" type="Emphasized"  enabled="{localModel>/PrdOrderButtons}" />
 					</OverflowToolbar>	</headerToolbar>
                     <columns>
 
