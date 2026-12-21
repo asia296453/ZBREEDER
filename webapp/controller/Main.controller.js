@@ -224,22 +224,33 @@ sap.ui.define([
                         if (diag !== undefined) {
                             resolve("E-" + (JSON.parse(res.headers["sap-message"]).message));
                         } else {
-                            MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
+                            if (JSON.parse(res.headers["sap-message"]).message.indexOf("is released") !== -1) {
+                                MessageBox.success(JSON.parse(res.headers["sap-message"]).message);
+                            } else {
+                                MessageBox.error(JSON.parse(res.headers["sap-message"]).message);
+                            }
                             resolve();
                         }
                     }
-
-                    var oarr = [];
-                    if (oData.Aufnr !== "") {
-                        oarr.push(oData);
-                        resolve("S-"+oData.Aufnr+" created successfully");
-                    }
-                    this.getModel("planning").setProperty("/results", oarr);
-                    this.getOwnerComponent().getModel("operations").setProperty("/results",[]);
-                    resolve();
+                    
+                    // this.getModel("planning").setProperty("/results", oarr);
+                    // this.getOwnerComponent().getModel("operations").setProperty("/results",[]);
+                    
+                    debugger;
                     if(sstatus !== undefined && sstatus !== "" && sstatus !== null){
                         MessageBox.success("Released Successfully");
-                        
+                        resolve();
+                    }else{
+                        if (oData.Aufnr !== "") {
+                            var oarrplanning = this.getView().getModel("planning").getProperty("/results");
+                            oarrplanning.push(oData);
+                            this.getView().getModel("planning").setProperty("/results", oarrplanning);
+                            this.getView().getModel("planning").refresh(true);
+                            resolve("S-" + oData.Aufnr + " created successfully");
+                            if (diag !== undefined) {
+                                diag.close();
+                            }
+                        }
                     }
                 }.bind(this),
                 error: function (oError) {
@@ -324,7 +335,7 @@ sap.ui.define([
 
         onRelease: function () {
             var olocal = this.getOwnerComponent().getModel("localModel").getData();
-            var oTable = this.byId("itemtable");
+            var oTable = this.byId("itemtable1");
             var aSelectedItems = oTable.getSelectedItems();
             var opayload = {};
             if (aSelectedItems.length === 0) {
@@ -338,16 +349,16 @@ sap.ui.define([
             // }
             // else {
             aSelectedItems.forEach(function (oItem) {
-                var odoc = oItem.getBindingContext("doc").getObject();
-                opayload.Verid = odoc.Verid,
-                    opayload.Aufnr = "",
+                var odoc = oItem.getBindingContext("planning").getObject();
+                    opayload.Verid = odoc.Verid,
+                    opayload.Aufnr = odoc.Aufnr,
                     opayload.Sttxt = "REL",
                     opayload.Werks = olocal.Plant,
                     opayload.Auart = odoc.Auart,
                     opayload.Ktext = "Breeder Cleaning",
                     opayload.Brepro = "",
                     opayload.Matnr = odoc.Hmatnr,
-                    // opayload.Matxt = odoc.,
+                    opayload.Matxt = odoc.Matxt,
                     opayload.Gamng = odoc.Gamng,
                     opayload.Gmein = odoc.Gmein,
                     opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
