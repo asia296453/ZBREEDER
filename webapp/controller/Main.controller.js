@@ -428,8 +428,8 @@ sap.ui.define([
                 ofilter.push(new sap.ui.model.Filter("Auart", sap.ui.model.FilterOperator.EQ, odoc.Auart));
                 ofilter.push(new sap.ui.model.Filter("Brepro", sap.ui.model.FilterOperator.EQ, odoc.Brepro));
                 ofilter.push(new sap.ui.model.Filter("Verid", sap.ui.model.FilterOperator.EQ, odoc.Verid));
-                ofilter.push(new sap.ui.model.Filter("Gstrp", sap.ui.model.FilterOperator.EQ, odoc.Gstrp));
-                // ofilter.push(new sap.ui.model.Filter("Matnr", sap.ui.model.FilterOperator.EQ, odoc.Hmatnr));
+                // ofilter.push(new sap.ui.model.Filter("Gstrp", sap.ui.model.FilterOperator.EQ, odoc.Gstrp));
+                // ofilter.push(new sap.ui.model.Filter("Gltrp", sap.ui.model.FilterOperator.EQ, odoc.Gltrp));
                 // ofilter.push(new sap.ui.model.Filter("Matnr", sap.ui.model.FilterOperator.EQ, odoc.Hmatnr));
             });
             if (ofilter.length > 0) {
