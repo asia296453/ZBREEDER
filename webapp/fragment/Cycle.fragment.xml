@@ -1,0 +1,53 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog 
+        title="Select Cycle"
+        contentWidth="600px"
+        contentHeight="450px"
+        draggable="true"
+        resizable="true">
+
+        <content>
+            <Table id="CycleTable"
+                mode="SingleSelectLeft"
+                items="{Cycles>/results}">
+
+                <columns>
+                    <Column>
+                        <Text text="Cycle"/>
+                    </Column>
+                    <!-- <Column>
+                        <Text text="Description"/>
+                    </Column> -->
+                </columns>
+
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <Text text="{Cycles>Cycle}"/>
+                            <!-- <Text text="{Cycles>Text1}"/> -->
+                        </cells>
+                    </ColumnListItem>
+                </items>
+
+            </Table>
+        </content>
+
+        <beginButton>
+            <Button
+                text="Select"
+                type="Emphasized"
+                press=".onconfirmCycle"/>
+        </beginButton>
+
+        <endButton>
+            <Button
+                text="Cancel"
+                press=".onCycleCancel"/>
+        </endButton>
+
+    </Dialog>
+
+</core:FragmentDefinition>

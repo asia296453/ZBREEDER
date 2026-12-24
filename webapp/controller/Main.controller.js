@@ -67,7 +67,8 @@ sap.ui.define([
         onCloseDialog: function () {
             this.getOwnerComponent().getModel("docRow").setProperty("/", []);
             this.oDialog.close();
-        },
+        },  
+
 
         onOpenProductionVersions: function () {
 
@@ -136,7 +137,9 @@ sap.ui.define([
                 opayload.Gamng = odoc.Gamng,
                 opayload.Gmein = odoc.Gmein,
                 opayload.Gstrp = odoc.Gstrp,//\/Date(1789516800000)\/,
-                opayload.Gltrp = odoc.Gltrp// "\/Date(1794268800000)\/
+                opayload.Gltrp = odoc.Gltrp,// "\/Date(1794268800000)\/
+                opayload.Cycle = odoc.Cycle,
+                opayload.Charg = odoc.Charg;
                 this.oDialog.setBusy(true)
                 
                 this.postPlanning(opayload,"",this.oDialog).then((smsg) => {
@@ -717,6 +720,60 @@ sap.ui.define([
 
         getResourceBundle: function (sText) {
             return this.getOwnerComponent().getModel("i18n").getResourceBundle()
+        },
+
+        
+        onOpenCycle: function () {
+
+            var oView = this.getView();
+
+            if (!this.oDialogCycle) {
+                this.oDialogCycle = sap.ui.xmlfragment(
+                    oView.getId(),
+                    "zbreeder.fragment.Cycle",
+                    this
+                );
+
+                oView.addDependent(this.oDialogCycle);
+            }
+
+            var slocal = this.getView().getModel("localModel").getData();
+            var odoc = this.getOwnerComponent().getModel("docRow").getData();
+            var aInitialFilters = [];
+            aInitialFilters.push(new sap.ui.model.Filter("Prodef", sap.ui.model.FilterOperator.EQ, "BRE"));
+            aInitialFilters.push(new sap.ui.model.Filter("Werks", sap.ui.model.FilterOperator.EQ, slocal.Plant));
+            this.onReadOData("/CYCLESet", aInitialFilters, "Cycles").then((oresponse) => {
+
+            });
+            this.oDialogCycle.open();
+        },
+
+        onCycleCancel: function () {
+            this.getOwnerComponent().getModel("Cycles").setProperty("/results", []);
+            this.oDialogCycle.close();
+        },
+        onconfirmCycle: function (oEvent) {
+            
+            var oTable = this.byId("CycleTable");
+            var oSelectedItem = oTable.getSelectedItem();
+            if (!oSelectedItem) {
+                sap.m.MessageToast.show("Please select a Cycle");
+                return;
+            }
+
+            var oSelectedData = oSelectedItem.getBindingContext("Cycles").getObject();
+            var sCycle = oSelectedData.Cycle;
+            // Set selected value in input field
+            this.getView().getModel("docRow").setProperty(
+                "/Cycle",
+                sCycle
+            );
+            // this.getView().getModel("docRow").setProperty(
+            //     "/Text1",
+            //     oSelectedData.Text1
+            // );
+
+            this.oDialogCycle.close();
         },
 
     });

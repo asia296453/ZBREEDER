@@ -43,7 +43,9 @@
 
                     <Label text="Cycle"/>
                     <Input
-                        value="{docRow>/Cycle}"/>
+                        value="{docRow>/Cycle}"
+                        showValueHelp="true"
+                        valueHelpRequest=".onOpenCycle"/>
 
                     <Label text="Qty"/>
                     <Input

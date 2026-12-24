@@ -199,6 +199,12 @@
                         <Column  >
                             <Text text="UOM"  wrapping="true" />
                         </Column>
+                         <Column  >
+                            <Text text="Cycle"  wrapping="true" />
+                        </Column>
+                         <Column  >
+                            <Text text="Batch"  wrapping="true" />
+                        </Column>
                          <Column   >
                             <Text text="Start Date"  wrapping="true" />
                         </Column>
@@ -215,6 +221,8 @@
                            <Text text='{planning>Matxt}' />
                            <Text text='{planning>Gamng}' />
                            <Text text='{planning>Gmein}' />
+                           <Text text='{planning>Cycle}' />
+                           <Text text='{planning>Charg}' />
                             <Text text="{
                                 path: 'planning>Gstrp',
                                 type: 'sap.ui.model.type.Date',
